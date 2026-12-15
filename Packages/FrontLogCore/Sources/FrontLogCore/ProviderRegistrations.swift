@@ -7,4 +7,9 @@ public enum ProviderRegistrations {
 	public static let githubClientID = "Iv23limev9uAK70ZZ2ZH"
 	public static let githubDeviceCodeURL = URL(string: "https://github.com/login/device/code")!
 	public static let githubTokenURL = URL(string: "https://github.com/login/oauth/access_token")!
+
+	/// GitLab.com application "Front Log": public client, PKCE, redirect `frontlog://oauth/gitlab`.
+	public static let gitlabClientID = "66f2ebf2a08c4effe429a95b2b2db2e009d7bba27db4f81c069fe35ab2142af9"
+	public static let gitlabRedirectURI = "frontlog://oauth/gitlab"
+	public static let gitlabScopes = "api read_user"
 }
