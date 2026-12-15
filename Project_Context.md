@@ -40,6 +40,7 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 - `backlog cleanup` needs an interactive terminal, so the app has to implement the behavior itself.
 - The app reads the hosted repo, so unpushed local work is not visible to it.
 - Bundle ID prefix `org.frontlog` is a placeholder; signing team not set. Needs Daniel's values.
+- GitHub App "Frontlog" registered (device flow, expiring tokens, Contents read+write, no webhook, any account). Client ID is public and lives in `ProviderRegistrations.swift`. Device-code endpoint verified live 2026-12-15. GitLab application still needed.
 - Clean Up age basis (`updated_date`) is inferred from CLI behavior, not from its source.
 - Remote: `origin` is `git@github.com:dflax/frontlog.git`, branch `master`. History was squashed to one clean initial commit before the first push (2026-12-15) so no AI-tooling files appear in it.
 
@@ -49,3 +50,4 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 - **Phase 0 Session 0.2 (2026-12-15):** Folded review decisions into PRD, recorded 5 decisions, archived drafts, git-ignored AI tooling files.
 - **Phase 1 Session 1.1 (2026-12-15):** Built FrontLogCore (format read/write, queries, Clean Up planner) with 100% coverage and real-CLI conformance tests; XcodeGen app shell; LICENSE, README, CONTRIBUTING, docs.
 - **Phase 1 Session 1.2 (2026-12-15):** Added the GitHub remote and rewrote history into a single clean initial commit with Daniel's approval. First push done.
+- **Phase 1 Session 1.3 (2026-12-15):** Recorded the GitHub App client ID in FrontLogCore and verified the device-code endpoint responds.
