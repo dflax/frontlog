@@ -1,10 +1,11 @@
 ---
 id: TASK-4
 title: List repos and open a Backlog project
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-15T03:39:52Z'
-updated_date: '2026-12-15T03:39:52Z'
+updated_date: '2026-12-15T19:25:47Z'
 labels: []
 milestone: m-0
 dependencies:
@@ -24,6 +25,21 @@ The user picks what to work on from what their credential allows. Covers FR-020 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The list matches the repos granted to the credential
-- [ ] #2 A repo and branch can be opened and refreshed, showing last sync time
-- [ ] #3 A repo without a Backlog project shows an explanation
+- [x] #2 A repo and branch can be opened and refreshed, showing last sync time
+- [x] #3 A repo without a Backlog project shows an explanation
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Repo list per account from GitHub installations and GitLab memberships.
+2. Branch menu, remembered per repo. Open, refresh, last sync time.
+3. Explain repos with no Backlog project.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Repo list, branch menu, reload and the "No Backlog.md project" state are in the app. UI tests (macOS, iPhone Duo) open repos and switch branches; core tests cover loading and remembered branches.
+AC 1 (list matches what the credential grants) needs a live GitHub sign-in with the app installed.
+<!-- SECTION:NOTES:END -->

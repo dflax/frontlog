@@ -18,3 +18,6 @@ CLAUDE.local.md
 .mcp.json
 AGENTS.md
 FrontLog.xcodeproj/
+
+# Personal signing settings
+Config/Local.xcconfig

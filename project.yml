@@ -12,6 +12,9 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     GENERATE_INFOPLIST_FILE: YES
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
 packages:
   FrontLogCore:
     path: Packages/FrontLogCore
@@ -25,7 +28,7 @@ targets:
     settings:
       base:
         INFOPLIST_KEY_CFBundleDisplayName: Front Log
-        PRODUCT_BUNDLE_IDENTIFIER: org.frontlog.FrontLog
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_PREFIX).FrontLog
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -41,7 +44,7 @@ targets:
       - target: FrontLog
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.frontlog.FrontLogTests
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_PREFIX).FrontLogTests
         TEST_HOST[sdk=macosx*]: $(BUILT_PRODUCTS_DIR)/FrontLog.app/Contents/MacOS/FrontLog
   FrontLogUITests:
     type: bundle.ui-testing
@@ -51,7 +54,7 @@ targets:
       - target: FrontLog
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.frontlog.FrontLogUITests
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_PREFIX).FrontLogUITests
 schemes:
   FrontLog:
     build:

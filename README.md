@@ -8,11 +8,12 @@ coding agents. It is driven from a terminal or a local browser, so when you are 
 example steering an agent through Claude Code's `/remote-control`, you cannot see or change the backlog.
 Front Log fixes that: browse the board, read and edit tasks, and push the changes back to your repo.
 
-> **Status: early development.** The Backlog.md file format layer is built and tested against the real
-> CLI. Sign-in, repo browsing and the task screens are not built yet. See the
+> **Status: early development.** You can sign in to GitHub or GitLab, open a repo on any branch, browse
+> and search tasks, read task details, edit tasks and push the result, run Clean Up, and see Needs me,
+> Blocked and Action items views. Creating tasks and adding other Git hosts by URL are next. See the
 > [roadmap](#roadmap) and the [PRD](docs/prds/front-log-PRD.md).
 
-## What it will do
+## What it does
 
 - Sign in to GitHub and GitLab (including self-hosted), or add any Git location by URL.
 - List the repos your account can reach and open one, on the branch you choose.

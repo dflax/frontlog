@@ -6,6 +6,24 @@
 - `App/Sources` is the app, `App/Tests` the unit tests (Testing), `App/UITests` the UI tests (XCUIAutomation).
 - `Packages/FrontLogCore` is a Swift package with no UI. It holds everything that reads or writes Backlog.md data.
 
+## Running the app
+
+1. `brew install xcodegen`, then `xcodegen generate` and open `FrontLog.xcodeproj`.
+2. Signing: create `Config/Local.xcconfig` (git-ignored) with your own values, then regenerate:
+
+   ```
+   DEVELOPMENT_TEAM = ABCDE12345
+   APP_BUNDLE_PREFIX = com.yourname
+   ```
+
+   Without a team the Keychain and the simulator still work for tests (`CODE_SIGNING_ALLOWED=NO`), but a
+   device or Mac run needs signing.
+3. Sign in with GitHub (device flow) or GitLab, or paste a personal access token for self-hosted servers.
+   GitHub only lists repos where the Front Log GitHub App is installed.
+
+UI tests pass `-UITestHost`, which swaps the network and Keychain for an in-memory Git host
+(`UITestFixtures`), so they need no account.
+
 ## Running the tests
 
 ```sh

@@ -1,0 +1,7 @@
+// Shared build settings. Put your own signing settings in Config/Local.xcconfig (git-ignored):
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   APP_BUNDLE_PREFIX = com.yourname
+//
+APP_BUNDLE_PREFIX = org.frontlog
+#include? "Local.xcconfig"

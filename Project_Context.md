@@ -6,11 +6,11 @@ Running status log for AI assistants picking up this project.
 
 | Platform | Build |
 |---|---|
-| iOS (iPhone Duo simulator) | Builds, 2 app tests + core tests pass |
-| iPadOS | Builds as part of iOS destination; not run separately |
-| macOS | Builds, unit tests pass; UI tests not run |
+| iOS (iPhone Duo simulator) | Builds; 8 UI tests and app unit tests pass (UI tests use an in-memory Git host) |
+| iPadOS (iPad Pro 13", portrait) | 8 UI tests pass |
+| macOS | Builds; unit and 8 UI tests pass |
 
-Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
+Core library (formats, HTTP, GitHub/GitLab clients, sign-in, workspace model) has 100% line coverage. App screens: sign-in, repo list, branch menu, board, task detail and edit, Clean Up, Needs me, Blocked, Action items, settings. Not built yet: creating tasks (TASK-11), generic Git hosts (TASK-9). Real GitHub/GitLab sign-in has not been exercised by a person yet.
 
 ## Where things are
 
@@ -30,8 +30,15 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 ## Code map
 
 - `project.yml` (XcodeGen; `FrontLog.xcodeproj` is generated and ignored), `App/Sources`, `App/Tests`, `App/UITests`
-- `Packages/FrontLogCore`: `YAMLScalar`, `Frontmatter`, `BacklogDocument` (sections, checklists, comments),
-  `BacklogTask`, `BacklogConfig`/`BacklogLocation`, `TaskQueries`, `CleanupPlanner`. 100% line coverage.
+- `Packages/FrontLogCore`: format layer (`YAMLScalar`, `Frontmatter`, `BacklogDocument`, `BacklogTask`,
+  `BacklogConfig`/`BacklogLocation`, `TaskQueries`, `CleanupPlanner`); `Net` (HTTP transport); `Auth`
+  (device flow, PKCE, `AccountSession`, `AccountManager`, `SignInCoordinator`, `CredentialStore`); `Host`
+  (`GitHubClient`, `GitLabClient`, `BacklogLoader`, `InMemoryGitHost`); `Workspace` (`Workspace` model,
+  `TaskFilter`, `Preferences`). 100% line coverage; tests use stubbed HTTP only.
+- `App/Sources`: thin SwiftUI views over `Workspace` (`RootView`, `ProjectView`, `TaskDetailView`,
+  `AddAccountView`, `SettingsView`), `KeychainCredentialStore`, `AppEnvironment`, `UITestFixtures`.
+  Logic belongs in the core package so it stays unit-tested; views are covered by UI tests.
+- `Config/Base.xcconfig` includes git-ignored `Config/Local.xcconfig` for signing team and bundle prefix.
 - CLI conformance tests (`CLIConformanceTests`) run the real `backlog` CLI in temp repos; skipped if it is not installed.
 
 ## Notes
@@ -39,7 +46,10 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 - Backlog format baseline: CLI 1.57.4.
 - `backlog cleanup` needs an interactive terminal, so the app has to implement the behavior itself.
 - The app reads the hosted repo, so unpushed local work is not visible to it.
-- Bundle ID prefix `org.frontlog` is a placeholder; signing team not set. Needs Daniel's values.
+- Bundle ID prefix `org.frontlog` is a placeholder; set `DEVELOPMENT_TEAM` and `APP_BUNDLE_PREFIX` in `Config/Local.xcconfig`.
+- GitHub token refresh without a client secret is unproven; if it fails the session reports `unauthorized` and the person signs in again.
+- GitLab sign-in supports gitlab.com only via OAuth; self-hosted GitLab and GitHub Enterprise use a personal access token.
+- Writes: GitHub uses the Git Data API (one commit for many files, ref update with force false, 422 means conflict); GitLab uses the Commits API with an actions array. Both check the branch head before writing.
 - GitHub App "Frontlog" registered (device flow, expiring tokens, Contents read+write, no webhook, any account). Client ID is public and lives in `ProviderRegistrations.swift`. Device-code endpoint verified live 2026-12-15. GitLab.com application "Front Log" registered (public client, PKCE, `frontlog://oauth/gitlab`); its ID is in the same file. Probed 2026-12-15: the token endpoint recognizes the client, but the device grant (`/oauth/authorize_device`) returns access_denied, so GitLab sign-in uses PKCE with ASWebAuthenticationSession.
 - Clean Up age basis (`updated_date`) is inferred from CLI behavior, not from its source.
 - Remote: `origin` is `git@github.com:dflax/frontlog.git`, branch `master`. History was squashed to one clean initial commit before the first push (2026-12-15) so no AI-tooling files appear in it.
@@ -53,3 +63,4 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 - **Phase 1 Session 1.3 (2026-12-15):** Also recorded the GitLab application ID.  Recorded the GitHub App client ID in FrontLogCore and verified the device-code endpoint responds.
 - **Phase 2 Session 2.1 (2026-12-15):** Core networking and hosts: HTTP transport, GitHub device flow, GitLab PKCE, token refresh, GitHub and GitLab REST clients (atomic multi-file commits), Backlog project loader, in-memory host for UI tests. 100% line coverage, no real network in tests.
 - **Phase 2 Session 2.2 (2026-12-15):** Workspace model (repos, branches remembered per repo, project load, edit/push with conflict detection, retry and discard, Clean Up), task filter, preferences. Still 100% line coverage in FrontLogCore.
+- **Phase 2 Session 2.3 (2026-12-15):** Sign-in coordinator, Keychain store and the app screens: sign-in, repo list, branch menu, board with search and filters, task detail and edit, bulk select, Clean Up, Needs me, Blocked, Action items, settings. 8 UI tests pass on macOS, iPhone Duo and iPad. Narrow windows close the sidebar after a repo is chosen (threshold 1200pt) so it does not cover the tasks.
