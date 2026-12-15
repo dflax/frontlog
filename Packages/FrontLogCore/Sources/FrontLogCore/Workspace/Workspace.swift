@@ -10,12 +10,21 @@ public struct PendingEdit: Identifiable, Sendable {
 		case failed(String)
 	}
 
-	public let id = UUID()
+	public let id: UUID
 	public var summary: String
 	public var taskIDs: [String]
 	public var state: State
 	var archive: Bool
 	var mutate: @MainActor @Sendable (inout BacklogTask) -> Void
+
+	init(summary: String, taskIDs: [String], archive: Bool, mutate: @escaping @MainActor @Sendable (inout BacklogTask) -> Void) {
+		id = UUID()
+		self.summary = summary
+		self.taskIDs = taskIDs
+		state = .saving
+		self.archive = archive
+		self.mutate = mutate
+	}
 }
 
 /// Everything the screens show: signed-in repos, the open project, edits in flight and settings.
@@ -162,10 +171,7 @@ public final class Workspace {
 		pending = []
 	}
 
-	public var loadedProject: BacklogProject? {
-		if case .loaded(let loaded) = project { return loaded }
-		return nil
-	}
+	public var loadedProject: BacklogProject? { project.value.flatMap { $0 } }
 
 	public func task(id: String) -> BacklogTask? {
 		loadedProject?.tasks.first { $0.id == id }
@@ -180,7 +186,7 @@ public final class Workspace {
 		_ taskIDs: [String], summary: String, archive: Bool = false,
 		_ mutate: @escaping @MainActor @Sendable (inout BacklogTask) -> Void
 	) async -> Bool {
-		let edit = PendingEdit(summary: summary, taskIDs: taskIDs, state: .saving, archive: archive, mutate: mutate)
+		let edit = PendingEdit(summary: summary, taskIDs: taskIDs, archive: archive, mutate: mutate)
 		pending.append(edit)
 		return await run(edit.id)
 	}

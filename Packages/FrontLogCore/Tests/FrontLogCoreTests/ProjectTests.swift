@@ -162,3 +162,15 @@ struct CleanupTests {
 		#expect(CleanupPlanner.archivePath("", location: location) == "backlog/archive/tasks/")
 	}
 }
+
+@Suite struct ChecklistEditingTests {
+	@Test func rewordedLinesResetAndMatchingLinesKeepTheirState() throws {
+		var task = try BacklogTask(path: "backlog/tasks/task-1 - A.md", text: "---\nid: TASK-1\ntitle: A\nstatus: To Do\n---\n\n## Acceptance Criteria\n<!-- AC:BEGIN -->\n- [x] #1 Done one\n- [ ] #2 Open one\n- [x] #3 Done one\n<!-- AC:END -->\n")
+		task.replaceChecklist(.acceptanceCriteria, withLines: ["Open one", "  ", "Done one", "Brand new", "Done one"])
+		#expect(task.acceptanceCriteria.map(\.text) == ["Open one", "Done one", "Brand new", "Done one"])
+		#expect(task.acceptanceCriteria.map(\.isChecked) == [false, true, false, true])
+		#expect(task.acceptanceCriteria.map(\.index) == [1, 2, 3, 4])
+		task.replaceChecklist(.acceptanceCriteria, withLines: [])
+		#expect(task.acceptanceCriteria.isEmpty)
+	}
+}

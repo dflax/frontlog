@@ -184,6 +184,15 @@ private struct FailingHost: GitHostClient {
 		#expect(other.selection == ref)
 	}
 
+	@Test func theClockDefaultsToNow() async throws {
+		let store = InMemoryCredentialStore()
+		let manager = AccountManager(store: store, transport: StubTransport())
+		let host = seeded()
+		let workspace = Workspace(accounts: manager, preferences: InMemoryPreferences(), clientOverride: { _ in host })
+		await workspace.open(ref)
+		#expect(abs((workspace.lastSync ?? .distantPast).timeIntervalSinceNow) < 5)
+	}
+
 	@Test func settingsDefaultAndPersist() throws {
 		let workspace = try makeWorkspace()
 		#expect(workspace.humanMarkerText == "human")
@@ -295,10 +304,14 @@ private final class HostWithVanishingBranch: GitHostClient, @unchecked Sendable 
 		let before = try #require(workspace.loadedProject).branch.head
 		#expect(await workspace.edit(["TASK-1"], summary: "No-op", archive: true) { _ in } == true)
 		#expect(workspace.loadedProject?.branch.head != before)
-		let second = try await opened(seeded())
-		let head = try #require(second.loadedProject).branch.head
-		#expect(await second.edit(["TASK-1"], summary: "same") { $0.setStatus("To Do"); $0.touch("2026-01-01T00:00:00Z") })
-		_ = head
+		// A task already stamped with the current time and left unchanged produces no commit.
+		let stamped = InMemoryGitHost()
+		stamped.add(repo, files: ["backlog/config.yml": config, "backlog/tasks/task-1 - A.md": taskFile(1, "A", status: "To Do", updated: "2027-01-15T08:00:00Z")])
+		let quiet = try await opened(stamped)
+		let quietHead = try #require(quiet.loadedProject).branch.head
+		#expect(await quiet.edit(["TASK-1"], summary: "same") { _ in })
+		#expect(quiet.loadedProject?.branch.head == quietHead)
+		#expect(quiet.pending.isEmpty)
 	}
 
 	@Test func missingTasksAndMissingProjectsFail() async throws {

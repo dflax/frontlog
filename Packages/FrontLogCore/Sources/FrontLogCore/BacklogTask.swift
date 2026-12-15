@@ -84,6 +84,20 @@ public struct BacklogTask: Equatable, Sendable {
 		return true
 	}
 
+	/// Replaces a checklist with one item per line. A line whose text matches an existing item keeps its
+	/// checked state; new or reworded lines start unchecked. Blank lines are dropped.
+	public mutating func replaceChecklist(_ section: BacklogSection, withLines lines: [String]) {
+		var remaining = document.checklist(section)
+		let items = lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.enumerated().map { offset, text in
+			var checked = false
+			if let match = remaining.firstIndex(where: { $0.text == text }) {
+				checked = remaining.remove(at: match).isChecked
+			}
+			return ChecklistItem(index: offset + 1, isChecked: checked, text: text)
+		}
+		document.setChecklist(items, of: section)
+	}
+
 	public mutating func addComment(author: String, text: String, at timestamp: String) {
 		document.appendComment(TaskComment(author: author, created: timestamp, text: text))
 	}
