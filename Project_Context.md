@@ -41,10 +41,11 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 - The app reads the hosted repo, so unpushed local work is not visible to it.
 - Bundle ID prefix `org.frontlog` is a placeholder; signing team not set. Needs Daniel's values.
 - Clean Up age basis (`updated_date`) is inferred from CLI behavior, not from its source.
-- No git remote is configured yet. Branch is `master`.
+- Remote: `origin` is `git@github.com:dflax/frontlog.git`, branch `master`. History was squashed to one clean initial commit before the first push (2026-12-15) so no AI-tooling files appear in it.
 
 ## Phase log
 
 - **Phase 0 Session 0.1 (2026-12-14):** Drafted PRD and RFC, initialized git and Backlog.md.
 - **Phase 0 Session 0.2 (2026-12-15):** Folded review decisions into PRD, recorded 5 decisions, archived drafts, git-ignored AI tooling files.
 - **Phase 1 Session 1.1 (2026-12-15):** Built FrontLogCore (format read/write, queries, Clean Up planner) with 100% coverage and real-CLI conformance tests; XcodeGen app shell; LICENSE, README, CONTRIBUTING, docs.
+- **Phase 1 Session 1.2 (2026-12-15):** Added the GitHub remote and rewrote history into a single clean initial commit with Daniel's approval. First push done.
