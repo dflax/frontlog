@@ -1,0 +1,50 @@
+# Project Context: Front Log
+
+Running status log for AI assistants picking up this project.
+
+## Status
+
+| Platform | Build |
+|---|---|
+| iOS (iPhone Duo simulator) | Builds, 2 app tests + core tests pass |
+| iPadOS | Builds as part of iOS destination; not run separately |
+| macOS | Builds, unit tests pass; UI tests not run |
+
+Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
+
+## Where things are
+
+- `docs/prds/front-log-PRD.md`: requirements (FR numbers, acceptance criteria, open questions)
+- `docs/rfcs/261214-front-log-RFC.md`: the case, provider research, risks
+- `backlog/`: milestones "v1.0 Minimum" and "v2 Local folders", tasks, decision records
+
+## Decisions (2026-12-15 PRD review; see `backlog/decisions/`)
+
+- Write Backlog files directly in Swift, verified against the real CLI.
+- Provider APIs where documented and stable; a generic Git library for other hosts (library TBD by spike).
+- Hosted repos only in v1; opening a local Mac folder is the next release.
+- Human-needed marker is configurable (default `human`). Plan, notes and final summary are editable.
+- Creating tasks is in v1. App Store, free. Open source (MIT).
+- `CLAUDE.md` and other AI-tooling files are git-ignored (public repo). `Project_Context.md` stays tracked.
+
+## Code map
+
+- `project.yml` (XcodeGen; `FrontLog.xcodeproj` is generated and ignored), `App/Sources`, `App/Tests`, `App/UITests`
+- `Packages/FrontLogCore`: `YAMLScalar`, `Frontmatter`, `BacklogDocument` (sections, checklists, comments),
+  `BacklogTask`, `BacklogConfig`/`BacklogLocation`, `TaskQueries`, `CleanupPlanner`. 100% line coverage.
+- CLI conformance tests (`CLIConformanceTests`) run the real `backlog` CLI in temp repos; skipped if it is not installed.
+
+## Notes
+
+- Backlog format baseline: CLI 1.57.4.
+- `backlog cleanup` needs an interactive terminal, so the app has to implement the behavior itself.
+- The app reads the hosted repo, so unpushed local work is not visible to it.
+- Bundle ID prefix `org.frontlog` is a placeholder; signing team not set. Needs Daniel's values.
+- Clean Up age basis (`updated_date`) is inferred from CLI behavior, not from its source.
+- No git remote is configured yet. Branch is `master`.
+
+## Phase log
+
+- **Phase 0 Session 0.1 (2026-12-14):** Drafted PRD and RFC, initialized git and Backlog.md.
+- **Phase 0 Session 0.2 (2026-12-15):** Folded review decisions into PRD, recorded 5 decisions, archived drafts, git-ignored AI tooling files.
+- **Phase 1 Session 1.1 (2026-12-15):** Built FrontLogCore (format read/write, queries, Clean Up planner) with 100% coverage and real-CLI conformance tests; XcodeGen app shell; LICENSE, README, CONTRIBUTING, docs.
