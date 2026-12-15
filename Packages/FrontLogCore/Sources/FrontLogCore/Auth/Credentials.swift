@@ -6,7 +6,7 @@ public enum ProviderKind: String, Codable, Sendable, CaseIterable {
 }
 
 /// A signed-in identity on one Git host.
-public struct Account: Codable, Equatable, Identifiable, Sendable {
+public struct Account: Codable, Hashable, Identifiable, Sendable {
 	public var id: String { "\(provider.rawValue):\(host.host ?? host.absoluteString):\(login)" }
 	public var provider: ProviderKind
 	/// The web address of the host, such as `https://github.com` or `https://gitlab.example.com`.

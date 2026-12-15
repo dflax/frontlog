@@ -38,20 +38,20 @@ public final class InMemoryGitHost: GitHostClient, @unchecked Sendable {
 		}
 	}
 
-	private static func commitID(_ number: Int) -> String { "commit-\(number)" }
+	private static func commitID(_ branch: String, _ number: Int) -> String { "\(branch)-\(number)" }
 
 	public func repositories() async throws -> [Repository] { lock.withLock { repositoryList } }
 
 	public func branches(in repository: Repository) async throws -> [Branch] {
 		lock.withLock {
-			branchData[repository.id, default: [:]].map { Branch(name: $0.key, head: Self.commitID($0.value.head)) }
+			branchData[repository.id, default: [:]].map { Branch(name: $0.key, head: Self.commitID($0.key, $0.value.head)) }
 				.sorted { $0.name < $1.name }
 		}
 	}
 
 	public func files(in repository: Repository, at commit: String) async throws -> [TreeEntry] {
 		lock.withLock {
-			let files = branchData[repository.id, default: [:]].values.first { Self.commitID($0.head) == commit }?.files ?? [:]
+			let files = branchData[repository.id, default: [:]].first { Self.commitID($0.key, $0.value.head) == commit }?.value.files ?? [:]
 			return files.map { TreeEntry(path: $0.key, sha: "\($0.key)\u{0}\($0.value)") }.sorted { $0.path < $1.path }
 		}
 	}
@@ -66,7 +66,7 @@ public final class InMemoryGitHost: GitHostClient, @unchecked Sendable {
 	) async throws -> String {
 		try lock.withLock {
 			guard var entry = branchData[repository.id]?[branch] else { throw HostError.notFound }
-			guard Self.commitID(entry.head) == expectedHead else { throw HostError.conflict }
+			guard Self.commitID(branch, entry.head) == expectedHead else { throw HostError.conflict }
 			for change in changes {
 				switch change {
 				case .create(let path, let text), .update(let path, let text): entry.files[path] = text
@@ -75,7 +75,7 @@ public final class InMemoryGitHost: GitHostClient, @unchecked Sendable {
 			}
 			entry.head += 1
 			branchData[repository.id]?[branch] = entry
-			return Self.commitID(entry.head)
+			return Self.commitID(branch, entry.head)
 		}
 	}
 }

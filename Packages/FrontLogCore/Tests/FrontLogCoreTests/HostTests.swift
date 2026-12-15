@@ -282,7 +282,7 @@ private let gitlab = URL(string: "https://gitlab.com/api/v4")!
 	@Test func unknownRepositoriesAndBranchesAreEmpty() async throws {
 		let host = InMemoryGitHost()
 		#expect(try await host.branches(in: repo).isEmpty)
-		#expect(try await host.files(in: repo, at: "commit-1").isEmpty)
+		#expect(try await host.files(in: repo, at: "master-1").isEmpty)
 		#expect(host.files(of: repo, branch: "master").isEmpty)
 		#expect(Branch(name: "x", head: "h").id == "x")
 		host.addBranch("dev", to: repo, files: [:])
