@@ -51,3 +51,4 @@ Core library built and tested (TASK-1, TASK-2). No sign-in or repo screens yet.
 - **Phase 1 Session 1.1 (2026-12-15):** Built FrontLogCore (format read/write, queries, Clean Up planner) with 100% coverage and real-CLI conformance tests; XcodeGen app shell; LICENSE, README, CONTRIBUTING, docs.
 - **Phase 1 Session 1.2 (2026-12-15):** Added the GitHub remote and rewrote history into a single clean initial commit with Daniel's approval. First push done.
 - **Phase 1 Session 1.3 (2026-12-15):** Also recorded the GitLab application ID.  Recorded the GitHub App client ID in FrontLogCore and verified the device-code endpoint responds.
+- **Phase 2 Session 2.1 (2026-12-15):** Core networking and hosts: HTTP transport, GitHub device flow, GitLab PKCE, token refresh, GitHub and GitLab REST clients (atomic multi-file commits), Backlog project loader, in-memory host for UI tests. 100% line coverage, no real network in tests.
