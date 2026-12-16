@@ -59,7 +59,7 @@ public struct GitHubDeviceFlow: Sendable {
 	}
 
 	public func start() async throws -> DeviceCode {
-		var request = HTTPRequest.form(ProviderRegistrations.githubDeviceCodeURL, [("client_id", clientID)])
+		var request = HTTPRequest.form(ProviderRegistrations.githubDeviceCodeURL, [("client_id", clientID), ("scope", ProviderRegistrations.githubScopes)])
 		request.headers["Accept"] = "application/json"
 		let response = try await transport.send(request)
 		try response.requireSuccess()

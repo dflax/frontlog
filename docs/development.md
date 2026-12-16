@@ -19,7 +19,7 @@
    Without a team the Keychain and the simulator still work for tests (`CODE_SIGNING_ALLOWED=NO`), but a
    device or Mac run needs signing.
 3. Sign in with GitHub (device flow) or GitLab, or paste a personal access token for self-hosted servers.
-   GitHub only lists repos where the Front Log GitHub App is installed.
+   GitHub lists every repo your account can reach (with the GitHub App client ID it is limited to repos where the app is installed).
 
 UI tests pass `-UITestHost`, which swaps the network and Keychain for an in-memory Git host
 (`UITestFixtures`), so they need no account.

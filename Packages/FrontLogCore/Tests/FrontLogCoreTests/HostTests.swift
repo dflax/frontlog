@@ -40,16 +40,13 @@ private let gitlab = URL(string: "https://gitlab.com/api/v4")!
 		#expect(try await GitHubClient.login(apiBase: github, transport: transport, token: "t") == "dflax")
 	}
 
-	@Test func repositoriesComeFromEveryInstallationAcrossPages() async throws {
+	@Test func repositoriesAreEveryOneTheUserCanReachAcrossPages() async throws {
 		let transport = StubTransport()
 		transport.on(
-			"user/installations?per_page=100",
-			HTTPResponse(status: 200, data: Data(#"{"installations":[{"id":1}]}"#.utf8), headers: ["link": #"<https://api.github.com/user/installations?page=2>; rel="next""#]),
-			HTTPResponse(status: 200, data: Data(#"{"installations":[{"id":2}]}"#.utf8))
+			"per_page=100",
+			HTTPResponse(status: 200, data: Data(#"[{"id":9,"full_name":"b/zed","default_branch":"main","private":true,"html_url":"https://github.com/b/zed"}]"#.utf8), headers: ["link": #"<https://api.github.com/user/repos?page=2>; rel="next""#])
 		)
-		transport.on("user/installations?page=2", json: #"{"installations":[{"id":2}]}"#)
-		transport.on("installations/1/repositories", json: #"{"repositories":[{"id":9,"full_name":"b/zed","default_branch":"main","private":true,"html_url":"https://github.com/b/zed"}]}"#)
-		transport.on("installations/2/repositories", json: #"{"repositories":[{"id":3,"full_name":"a/alpha","default_branch":"master","private":false}]}"#)
+		transport.on("user/repos?page=2", json: #"[{"id":3,"full_name":"a/alpha","default_branch":"master","private":false}]"#)
 		let repos = try await client(transport).repositories()
 		#expect(repos.map(\.fullName) == ["a/alpha", "b/zed"])
 		#expect(repos[1].isPrivate && repos[1].webURL?.host == "github.com" && repos[0].webURL == nil)

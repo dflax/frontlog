@@ -157,7 +157,7 @@ final class EchoProtocol: URLProtocol, @unchecked Sendable {
 		transport.on("POST https://github.com/login/device/code", json: #"{"device_code":"d","user_code":"AB-12","verification_uri":"https://github.com/login/device","interval":7}"#)
 		let code = try await flow(transport).start()
 		#expect(code == DeviceCode(deviceCode: "d", userCode: "AB-12", verificationURI: URL(string: "https://github.com/login/device")!, interval: 7))
-		#expect(transport.bodyText(transport.requests[0]) == "client_id=cid")
+		#expect(transport.bodyText(transport.requests[0]) == "client_id=cid&scope=repo")
 	}
 
 	@Test func startDefaultsTheIntervalAndReportsFailures() async throws {
@@ -375,7 +375,7 @@ final class EchoProtocol: URLProtocol, @unchecked Sendable {
 		let store = InMemoryCredentialStore()
 		try store.save(StoredAccount(account: account, credential: credential))
 		let transport = StubTransport()
-		transport.on("user/installations", json: #"{"installations":[]}"#)
+		transport.on("user/repos", json: "[]")
 		try await MainActor.run {
 			let manager = AccountManager(store: store, transport: transport)
 			try manager.load()
@@ -448,7 +448,7 @@ final class EchoProtocol: URLProtocol, @unchecked Sendable {
 		let transport = StubTransport()
 		transport.on("login/oauth/access_token", json: #"{"access_token":"gh2","expires_in":60}"#)
 		transport.on("gitlab.com/oauth/token", json: #"{"access_token":"gl2","expires_in":60}"#)
-		transport.on("api.github.com/user/installations", json: #"{"installations":[]}"#)
+		transport.on("api.github.com/user/repos", json: "[]")
 		transport.on("gitlab.com/api/v4/projects", json: "[]")
 		let store = InMemoryCredentialStore()
 		let github = Account(provider: .github, host: URL(string: "https://github.com")!, login: "a")
@@ -460,7 +460,7 @@ final class EchoProtocol: URLProtocol, @unchecked Sendable {
 		try manager.load()
 		_ = try await manager.client(for: github)?.repositories()
 		_ = try await manager.client(for: gitlab)?.repositories()
-		#expect(transport.requests(matching: "user/installations").first?.headers["Authorization"] == "Bearer gh2")
+		#expect(transport.requests(matching: "user/repos").first?.headers["Authorization"] == "Bearer gh2")
 		#expect(transport.requests(matching: "api/v4/projects").first?.headers["Authorization"] == "Bearer gl2")
 	}
 }

@@ -1,7 +1,6 @@
 import Foundation
 
-/// GitHub (or GitHub Enterprise Server) over the REST API. A GitHub App's user token only reaches repos where
-/// the app is installed, so repos come from the user's installations.
+/// GitHub (or GitHub Enterprise Server) over the REST API.
 public struct GitHubClient: GitHostClient {
 	private let api: URL
 	private let rest: RESTSupport
@@ -23,36 +22,24 @@ public struct GitHubClient: GitHostClient {
 		return try client.rest.decode(User.self, from: response).login
 	}
 
-	private struct Installations: Decodable {
-		struct Item: Decodable { var id: Int }
-		var installations: [Item]
+	private struct Item: Decodable {
+		var id: Int
+		var full_name: String
+		var default_branch: String
+		var `private`: Bool
+		var html_url: String?
 	}
 
-	private struct Repositories: Decodable {
-		struct Item: Decodable {
-			var id: Int
-			var full_name: String
-			var default_branch: String
-			var `private`: Bool
-			var html_url: String?
-		}
-		var repositories: [Item]
-	}
-
+	/// Every repo the signed-in user can reach: their own, ones they collaborate on and their organizations'.
 	public func repositories() async throws -> [Repository] {
-		var installations: [Int] = []
-		for page in try await rest.pages(url(api, "user/installations", ["per_page": "100"])) {
-			installations += try rest.decode(Installations.self, from: page).installations.map(\.id)
-		}
 		var result: [Repository] = []
-		for installation in installations {
-			for page in try await rest.pages(url(api, "user/installations/\(installation)/repositories", ["per_page": "100"])) {
-				result += try rest.decode(Repositories.self, from: page).repositories.map {
-					Repository(
-						id: String($0.id), fullName: $0.full_name, defaultBranch: $0.default_branch,
-						isPrivate: $0.private, webURL: $0.html_url.flatMap(URL.init(string:))
-					)
-				}
+		let query = ["per_page": "100", "affiliation": "owner,collaborator,organization_member"]
+		for page in try await rest.pages(url(api, "user/repos", query)) {
+			result += try rest.decode([Item].self, from: page).map {
+				Repository(
+					id: String($0.id), fullName: $0.full_name, defaultBranch: $0.default_branch,
+					isPrivate: $0.private, webURL: $0.html_url.flatMap(URL.init(string:))
+				)
 			}
 		}
 		return result.sorted { $0.fullName.localizedCaseInsensitiveCompare($1.fullName) == .orderedAscending }

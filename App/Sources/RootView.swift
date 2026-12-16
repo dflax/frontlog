@@ -107,18 +107,14 @@ struct SidebarView: View {
 	}
 }
 
-/// Shown when an account has no repos. For GitHub that usually means the app is not installed yet.
+/// Shown when an account has no repos.
 private struct EmptyRepoHint: View {
 	let account: Account
-	@Environment(\.openURL) private var openURL
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 8) {
 			if account.provider == .github {
-				Text("No repositories yet. Front Log can only see repos where you have installed its GitHub App.")
-				Button("Choose repositories on GitHub") {
-					if let url = URL(string: "https://github.com/settings/installations") { openURL(url) }
-				}
+				Text("No repositories found for this GitHub account.")
 			} else {
 				Text("No projects found for this account.")
 			}
