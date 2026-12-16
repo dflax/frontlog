@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-15T03:39:52Z'
-updated_date: '2026-12-15T19:25:47Z'
+updated_date: '2026-12-16T22:49:19Z'
 labels: []
 milestone: m-0
 dependencies:
@@ -42,4 +42,6 @@ The user picks what to work on from what their credential allows. Covers FR-020 
 <!-- SECTION:NOTES:BEGIN -->
 Repo list, branch menu, reload and the "No Backlog.md project" state are in the app. UI tests (macOS, iPhone Duo) open repos and switch branches; core tests cover loading and remembered branches.
 AC 1 (list matches what the credential grants) needs a live GitHub sign-in with the app installed.
+
+2026-12-16: Daniel navigated repos and saw tasks on his phone. Repo listing then changed to /user/repos, so AC1 stays open until he re-tests on the new build.
 <!-- SECTION:NOTES:END -->

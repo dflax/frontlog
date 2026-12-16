@@ -85,6 +85,7 @@ private struct ProjectContent: View {
 	@State private var picked: Set<String> = []
 	@State private var confirmingCleanUp = false
 	@State private var confirmingArchive = false
+	@State private var creating = false
 
 	private var queries: TaskQueries { project.queries }
 
@@ -102,6 +103,7 @@ private struct ProjectContent: View {
 			footer
 		}
 		.searchable(text: $filter.text, prompt: "Search tasks")
+		.sheet(isPresented: $creating) { NewTaskView { selectedTask = $0 } }
 		.toolbar {
 			ToolbarItem { filterMenu }
 			if mode == .board {
@@ -207,7 +209,7 @@ private struct ProjectContent: View {
 			}
 			if !project.drafts.isEmpty && filter.isEmpty {
 				Section("Drafts · \(project.drafts.count)") {
-					ForEach(project.drafts, id: \.id) { TaskRow(task: $0, isPicked: nil) }
+					ForEach(project.drafts, id: \.id) { TaskRow(task: $0, isPicked: nil).tag($0.id) }
 				}
 			}
 			if !project.skipped.isEmpty {
@@ -331,6 +333,9 @@ private struct ProjectContent: View {
 
 	@ViewBuilder private var footer: some View {
 		HStack {
+			// Not in the toolbar: on a narrow iPad it would push the Actions menu into the overflow.
+			Button("New task", systemImage: "plus") { creating = true }
+				.accessibilityIdentifier("new-task")
 			if let synced = workspace.lastSync {
 				Text("Synced \(synced.formatted(.relative(presentation: .named)))")
 			}

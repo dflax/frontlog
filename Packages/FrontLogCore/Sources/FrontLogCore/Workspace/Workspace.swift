@@ -174,7 +174,7 @@ public final class Workspace {
 	public var loadedProject: BacklogProject? { project.value.flatMap { $0 } }
 
 	public func task(id: String) -> BacklogTask? {
-		loadedProject?.tasks.first { $0.id == id }
+		loadedProject?.find(id)
 	}
 
 	// MARK: Editing
@@ -189,6 +189,82 @@ public final class Workspace {
 		let edit = PendingEdit(summary: summary, taskIDs: taskIDs, archive: archive, mutate: mutate)
 		pending.append(edit)
 		return await run(edit.id)
+	}
+
+	// MARK: Creating
+
+	/// Creates a task or a draft and pushes it as one commit. The ID is chosen when the commit is made, from
+	/// the numbers used on every branch, so another branch's new task never gets the same ID.
+	/// - Returns: the new task's ID.
+	public func create(_ input: NewTaskInput, asDraft: Bool = false) async throws -> String {
+		try await addFile(summary: { "Create \($0.id): \($0.title)" }) { project, numbers in
+			let ordinal = (project.tasks.compactMap(\.ordinal).max() ?? 0) + 1000
+			let number = asDraft ? numbers.draft : numbers.task
+			return (nil, try .make(input, number: number, isDraft: asDraft, location: project.location, createdAt: self.stamp(), ordinal: ordinal))
+		}
+	}
+
+	/// Turns a draft into a task with the next task number.
+	/// - Returns: the new task's ID.
+	public func promote(draft id: String) async throws -> String {
+		try await addFile(summary: { "Promote \(id) to \($0.id)" }) { project, numbers in
+			guard var task = project.drafts.first(where: { $0.id == id }) else { throw HostError.notFound }
+			let old = task.path
+			task.promote(number: numbers.task, location: project.location)
+			return (old, task)
+		}
+	}
+
+	private func stamp() -> String { ISO8601DateFormatter().string(from: now()) }
+
+	/// Commits one new file (and the deletion of the file it replaces, for a promotion). A conflict reloads the
+	/// branch and tries again so the ID is chosen against the latest state.
+	private func addFile(
+		summary: (BacklogTask) -> String,
+		build: (BacklogProject, (task: Int, draft: Int)) throws -> (replacing: String?, task: BacklogTask)
+	) async throws -> String {
+		while saving { await Task.yield() }
+		saving = true
+		defer { saving = false }
+		return try await addFile(attempt: 1, summary: summary, build: build)
+	}
+
+	private func addFile(
+		attempt: Int, summary: (BacklogTask) -> String,
+		build: (BacklogProject, (task: Int, draft: Int)) throws -> (replacing: String?, task: BacklogTask)
+	) async throws -> String {
+		guard let ref = selection, let client = client(for: ref.account), var current = loadedProject else {
+			throw HostError.notFound
+		}
+		let numbers = try await usedNumbers(project: current, client: client, ref: ref)
+		let (replacing, task) = try build(current, (numbers.task + 1, numbers.draft + 1))
+		let changes: [FileChange] = (replacing.map { [.delete(path: $0)] } ?? []) + [.create(path: task.path, text: task.fileText)]
+		do {
+			current.branch.head = try await client.commit(
+				changes, message: summary(task), to: current.branch.name, in: ref.repository, expectedHead: current.branch.head
+			)
+		} catch HostError.conflict where attempt < 3 {
+			await reload()
+			return try await addFile(attempt: attempt + 1, summary: summary, build: build)
+		}
+		current.drafts.removeAll { $0.path == replacing }
+		current.store(task)
+		project = .loaded(current)
+		lastSync = now()
+		return task.id
+	}
+
+	/// The highest task and draft numbers in use on any branch, read from file names only.
+	private func usedNumbers(project: BacklogProject, client: any GitHostClient, ref: RepoRef) async throws -> (task: Int, draft: Int) {
+		var task = project.highestTaskNumber
+		var draft = project.highestDraftNumber
+		let prefix = project.location.config.taskPrefix
+		for branch in branches where branch.name != project.branch.name {
+			let paths = try await client.files(in: ref.repository, at: branch.head).map(\.path)
+			task = max(task, BacklogIDs.highest(prefix: prefix, in: paths))
+			draft = max(draft, BacklogIDs.highest(prefix: "draft", in: paths))
+		}
+		return (task, draft)
 	}
 
 	/// Tasks Clean Up would archive: those in the final status, optionally untouched for `minimumAgeDays`.
@@ -233,7 +309,7 @@ public final class Workspace {
 		var changes: [FileChange] = []
 		var updated: [BacklogTask] = []
 		for taskID in edit.taskIDs {
-			guard let original = current.tasks.first(where: { $0.id == taskID }) else {
+			guard let original = current.find(taskID) else {
 				setState(id, .failed("\(taskID) no longer exists on this branch."))
 				return false
 			}
@@ -261,8 +337,7 @@ public final class Workspace {
 			)
 			current.branch.head = head
 			for task in updated {
-				current.tasks.removeAll { $0.id == task.id }
-				current.tasks.append(task)
+				current.store(task)
 			}
 			project = .loaded(current)
 			lastSync = now()
@@ -277,7 +352,7 @@ public final class Workspace {
 		}
 	}
 
-	static func message(_ error: any Error) -> String {
+	public static func message(_ error: any Error) -> String {
 		switch error as? HostError {
 		case .unauthorized?: "Your sign-in expired. Sign in again."
 		case .notFound?: "Not found. The repo or branch may have been removed, or the app may not have access."

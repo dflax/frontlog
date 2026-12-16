@@ -10,7 +10,7 @@ Front Log fixes that: browse the board, read and edit tasks, and push the change
 
 > **Status: early development.** You can sign in to GitHub or GitLab, open a repo on any branch, browse
 > and search tasks, read task details, edit tasks and push the result, run Clean Up, and see Needs me,
-> Blocked and Action items views. Creating tasks and adding other Git hosts by URL are next. See the
+> Blocked and Action items views, and create tasks and drafts and promote drafts. Adding other Git hosts by URL is next. See the
 > [roadmap](#roadmap) and the [PRD](docs/prds/front-log-PRD.md).
 
 ## What it does

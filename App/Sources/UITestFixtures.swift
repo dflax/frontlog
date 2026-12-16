@@ -42,5 +42,6 @@ enum UITestFixtures {
 		"backlog/tasks/task-1 - Write the docs.md": task(1, "Write the docs", status: "To Do", extra: "labels:\n  - human\npriority: high\n", body: "\n## Acceptance Criteria\n<!-- AC:BEGIN -->\n- [ ] #1 Docs are readable\n- [ ] #2 Docs are accurate\n<!-- AC:END -->\n"),
 		"backlog/tasks/task-2 - Build the thing.md": task(2, "Build the thing", status: "In Progress", extra: "dependencies:\n  - TASK-1\n"),
 		"backlog/tasks/task-3 - Ship it.md": task(3, "Ship it", status: "Done"),
+		"backlog/drafts/draft-1 - Maybe later.md": "---\nid: DRAFT-1\ntitle: Maybe later\nstatus: Draft\ncreated_date: '2026-12-01T10:00:00Z'\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nAn idea.\n<!-- SECTION:DESCRIPTION:END -->\n",
 	]
 }

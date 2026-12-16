@@ -105,6 +105,16 @@ public struct BacklogTask: Equatable, Sendable {
 	/// Records a modification time, as the CLI does on every edit.
 	public mutating func touch(_ timestamp: String) { document.frontmatter.setScalar("updated_date", timestamp) }
 
+	public mutating func setOrdinal(_ value: Int) { document.frontmatter.setInteger("ordinal", value) }
+
+	/// Turns a draft into a task with a new ID, the default status, and a file in the tasks directory.
+	public mutating func promote(number: Int, location: BacklogLocation) {
+		let newID = "\(location.config.taskPrefix.uppercased())-\(number)"
+		document.frontmatter.setScalar("id", newID)
+		setStatus(location.config.defaultStatus)
+		path = location.tasksDirectory + "/" + BacklogPaths.fileName(id: newID, title: title)
+	}
+
 	/// Moves the file to another repo path (for example into the archive) without changing its content.
 	public mutating func move(to newPath: String) { path = newPath }
 }

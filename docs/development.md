@@ -9,7 +9,8 @@
 ## Running the app
 
 1. `brew install xcodegen`, then `xcodegen generate` and open `FrontLog.xcodeproj`.
-2. Signing: create `Config/Local.xcconfig` (git-ignored) with your own values, then regenerate:
+2. Signing: copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (git-ignored, so your team ID
+   never reaches the public repo) and fill in your own values, then regenerate:
 
    ```
    DEVELOPMENT_TEAM = ABCDE12345

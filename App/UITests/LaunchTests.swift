@@ -125,4 +125,40 @@ final class LaunchTests: XCTestCase {
 		expectation(for: gone, evaluatedWith: ship)
 		waitForExpectations(timeout: 10)
 	}
+
+	@MainActor
+	func testANewTaskIsCreatedAndShownOnTheBoard() {
+		let app = launch()
+		tap("tester/demo", in: app)
+		click(id: "new-task", in: app)
+		let title = app.descendants(matching: .any)["new-title"].firstMatch
+		XCTAssertTrue(title.waitForExistence(timeout: 10))
+		#if os(macOS)
+		title.click()
+		#else
+		title.tap()
+		#endif
+		title.typeText("Captured on the phone")
+		click(id: "create-task", in: app)
+		XCTAssertTrue(exists("Captured on the phone", in: app))
+		XCTAssertTrue(exists("TASK-5", in: app))
+	}
+
+	@MainActor
+	func testADraftCanBePromotedToATask() {
+		let app = launch()
+		tap("tester/demo", in: app)
+		// Drafts sit at the bottom of the board, below the fold in a small window.
+		let board = app.descendants(matching: .any)["board"].firstMatch
+		XCTAssertTrue(board.waitForExistence(timeout: 10))
+		#if os(macOS)
+		board.scroll(byDeltaX: 0, deltaY: -600)
+		#else
+		board.swipeUp()
+		#endif
+		tap("Maybe later", in: app)
+		click(id: "promote-draft", in: app)
+		XCTAssertTrue(exists("TASK-5", in: app))
+		XCTAssertFalse(app.descendants(matching: .any)["promote-draft"].firstMatch.waitForExistence(timeout: 3))
+	}
 }

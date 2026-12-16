@@ -6,11 +6,11 @@ Running status log for AI assistants picking up this project.
 
 | Platform | Build |
 |---|---|
-| iOS (iPhone Duo simulator) | Builds; 8 UI tests and app unit tests pass (UI tests use an in-memory Git host) |
-| iPadOS (iPad Pro 13", portrait) | 8 UI tests pass |
-| macOS | Builds; unit and 8 UI tests pass |
+| iOS (iPhone Duo simulator) | Builds; 10 UI tests and app unit tests pass (UI tests use an in-memory Git host) |
+| iPadOS (iPad Pro 13", portrait) | 10 UI tests pass |
+| macOS | Builds; unit and 10 UI tests pass |
 
-Core library (formats, HTTP, GitHub/GitLab clients, sign-in, workspace model) has 100% line coverage. App screens: sign-in, repo list, branch menu, board, task detail and edit, Clean Up, Needs me, Blocked, Action items, settings. Not built yet: creating tasks (TASK-11), generic Git hosts (TASK-9). Real GitHub/GitLab sign-in has not been exercised by a person yet.
+Core library (formats, HTTP, GitHub/GitLab clients, sign-in, workspace model) has 100% line coverage. App screens: sign-in, repo list, branch menu, board, task detail and edit, Clean Up, Needs me, Blocked, Action items, settings. Create task/draft and promote draft are built (TASK-11). Not built yet: generic Git hosts (TASK-9). Real GitHub/GitLab sign-in has not been exercised by a person yet.
 
 ## Where things are
 
@@ -31,14 +31,14 @@ Core library (formats, HTTP, GitHub/GitLab clients, sign-in, workspace model) ha
 
 - `project.yml` (XcodeGen; `FrontLog.xcodeproj` is generated and ignored), `App/Sources`, `App/Tests`, `App/UITests`
 - `Packages/FrontLogCore`: format layer (`YAMLScalar`, `Frontmatter`, `BacklogDocument`, `BacklogTask`,
-  `BacklogConfig`/`BacklogLocation`, `TaskQueries`, `CleanupPlanner`); `Net` (HTTP transport); `Auth`
+  `BacklogConfig`/`BacklogLocation`, `TaskQueries`, `CleanupPlanner`, `NewTask` with `NewTaskInput`, `BacklogTask.make`/`promote` and `BacklogIDs`); `Net` (HTTP transport); `Auth`
   (device flow, PKCE, `AccountSession`, `AccountManager`, `SignInCoordinator`, `CredentialStore`); `Host`
   (`GitHubClient`, `GitLabClient`, `BacklogLoader`, `InMemoryGitHost`); `Workspace` (`Workspace` model,
   `TaskFilter`, `Preferences`). 100% line coverage; tests use stubbed HTTP only.
 - `App/Sources`: thin SwiftUI views over `Workspace` (`RootView`, `ProjectView`, `TaskDetailView`,
   `AddAccountView`, `SettingsView`), `KeychainCredentialStore`, `AppEnvironment`, `UITestFixtures`.
   Logic belongs in the core package so it stays unit-tested; views are covered by UI tests.
-- `Config/Base.xcconfig` includes git-ignored `Config/Local.xcconfig` for signing team and bundle prefix.
+- `Config/Base.xcconfig` includes git-ignored `Config/Local.xcconfig` for signing team and bundle prefix; `Config/Local.xcconfig.example` is the tracked template.
 - CLI conformance tests (`CLIConformanceTests`) run the real `backlog` CLI in temp repos; skipped if it is not installed.
 
 ## Notes
@@ -66,3 +66,4 @@ Core library (formats, HTTP, GitHub/GitLab clients, sign-in, workspace model) ha
 - **Phase 2 Session 2.2 (2026-12-15):** Workspace model (repos, branches remembered per repo, project load, edit/push with conflict detection, retry and discard, Clean Up), task filter, preferences. Still 100% line coverage in FrontLogCore.
 - **Phase 2 Session 2.3 (2026-12-15):** Sign-in coordinator, Keychain store and the app screens: sign-in, repo list, branch menu, board with search and filters, task detail and edit, bulk select, Clean Up, Needs me, Blocked, Action items, settings. 8 UI tests pass on macOS, iPhone Duo and iPad. Narrow windows close the sidebar after a repo is chosen (threshold 1200pt) so it does not cover the tasks.
 - **Phase 2 Session 2.5 (2026-12-16):** GitHub repo list now uses `/user/repos` with scope `repo` (no install step needed with an OAuth App).
+- **Phase 3 Session 3.1 (2026-12-16):** TASK-11. Create tasks and drafts and promote drafts (core and app). IDs come from file names on every branch plus the archive, chosen at commit time; a conflict reloads and picks again (3 tries). Drafts have their own number sequence, are selectable and editable. Created and promoted files verified against the real CLI (`doctor` clean). Added `Config/Local.xcconfig.example`.

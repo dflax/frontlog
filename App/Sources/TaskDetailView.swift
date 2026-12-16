@@ -42,6 +42,12 @@ struct TaskDetailView: View {
 		VStack(alignment: .leading, spacing: 8) {
 			Text(task.title).font(.title2.bold()).accessibilityIdentifier("task-title")
 			HStack {
+				if task.isDraft {
+					Label("Draft", systemImage: "doc.badge.ellipsis")
+					Button("Promote to task", systemImage: "arrow.up.doc") { promote(task) }
+						.buttonStyle(.bordered)
+						.accessibilityIdentifier("promote-draft")
+				} else {
 				Menu {
 					ForEach(project.location.config.statuses, id: \.self) { status in
 						Button(status) { Task { await workspace.edit([task.id], summary: "Move \(task.id) to \(status)") { $0.setStatus(status) } } }
@@ -51,6 +57,7 @@ struct TaskDetailView: View {
 				}
 				.buttonStyle(.bordered)
 				.accessibilityIdentifier("status-menu")
+				}
 				if let priority = task.priority { Label(priority.capitalized, systemImage: "flag") }
 				if task.isArchived { Label("Archived", systemImage: "archivebox") }
 			}
@@ -61,6 +68,12 @@ struct TaskDetailView: View {
 			if let parent = task.parentID { Button("Parent \(parent)", systemImage: "arrow.up.left") { selectedTask = parent } }
 		}
 		.font(.callout)
+	}
+
+	private func promote(_ draft: BacklogTask) {
+		Task {
+			if let id = try? await workspace.promote(draft: draft.id) { selectedTask = id }
+		}
 	}
 
 	@ViewBuilder private func markdownSection(_ title: String, _ text: String) -> some View {

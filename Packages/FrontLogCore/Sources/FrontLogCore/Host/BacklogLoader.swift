@@ -10,8 +10,27 @@ public struct BacklogProject: Sendable {
 	public var drafts: [BacklogTask]
 	/// Files that could not be read or parsed. They are left untouched.
 	public var skipped: [String]
+	/// Highest task and draft numbers used on this branch, archived ones included.
+	public var highestTaskNumber: Int
+	public var highestDraftNumber: Int
 
 	public var queries: TaskQueries { TaskQueries(config: location.config, tasks: tasks) }
+
+	/// A task or a draft by ID.
+	public func find(_ id: String) -> BacklogTask? {
+		tasks.first { $0.id == id } ?? drafts.first { $0.id == id }
+	}
+
+	/// Stores a changed or new task in the list it belongs to.
+	mutating func store(_ task: BacklogTask) {
+		remove(task.id)
+		if task.isDraft { drafts.append(task) } else { tasks.append(task) }
+	}
+
+	mutating func remove(_ id: String) {
+		tasks.removeAll { $0.id == id }
+		drafts.removeAll { $0.id == id }
+	}
 }
 
 public enum BacklogLoader {
@@ -46,7 +65,9 @@ public enum BacklogLoader {
 		return BacklogProject(
 			repository: repository, branch: branch, location: location,
 			tasks: tasks + archivedTasks, drafts: drafts,
-			skipped: (skippedTasks + skippedDrafts + skippedArchived).sorted()
+			skipped: (skippedTasks + skippedDrafts + skippedArchived).sorted(),
+			highestTaskNumber: BacklogIDs.highest(prefix: location.config.taskPrefix, in: entries.map(\.path)),
+			highestDraftNumber: BacklogIDs.highest(prefix: "draft", in: entries.map(\.path))
 		)
 	}
 

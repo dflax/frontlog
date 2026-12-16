@@ -1,0 +1,8 @@
+// Copy this file to Config/Local.xcconfig (which git ignores) and fill in your own values.
+// Nothing here is needed to build with CODE_SIGNING_ALLOWED=NO or to run the tests.
+
+// Your Apple developer team ID, from developer.apple.com/account under Membership details.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// A reverse-DNS prefix you own. The app becomes <prefix>.FrontLog.
+APP_BUNDLE_PREFIX = com.example

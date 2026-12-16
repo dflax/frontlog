@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-15T03:39:51Z'
-updated_date: '2026-12-15T19:25:46Z'
+updated_date: '2026-12-16T22:49:19Z'
 labels: []
 milestone: m-0
 dependencies:
@@ -44,4 +44,6 @@ Nothing can be read without access. Covers FR-010 to FR-012, FR-014 and FR-015. 
 <!-- SECTION:NOTES:BEGIN -->
 Built: HTTP transport, GitHub device flow, GitLab PKCE, token refresh, AccountManager, SignInCoordinator, KeychainCredentialStore, sign-in UI with token fallback. Covered by stubbed-HTTP unit tests at 100% line coverage.
 Not yet verified live: a real GitHub device-flow sign-in, a real GitLab browser sign-in, and token refresh without a client secret. AC 1 and 2 stay unchecked until a person signs in once.
+
+2026-12-16: Daniel confirmed GitHub sign-in works on his phone (repos and tasks listed). Token refresh stays unproven; planned fix is a GitHub OAuth App client ID (non-expiring tokens, no install step).
 <!-- SECTION:NOTES:END -->
